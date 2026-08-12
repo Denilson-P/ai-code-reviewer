@@ -56,14 +56,22 @@ class PythonSecurityAnalyzer:
             if node.func.id == "eval":
                 return SecurityIssue(
                     rule="dangerous-eval",
-                    message="Avoid using eval with untrusted input.",
+                    message=(
+                        "Evite usar eval com entradas não confiáveis, "
+                        "pois isso pode permitir execução arbitrária "
+                        "de código."
+                    ),
                     line=node.lineno,
                 )
 
             if node.func.id == "exec":
                 return SecurityIssue(
                     rule="dangerous-exec",
-                    message="Avoid executing dynamic code with exec.",
+                    message=(
+                        "Evite executar código dinâmico com exec, "
+                        "principalmente quando o conteúdo pode vir "
+                        "de uma fonte externa."
+                    ),
                     line=node.lineno,
                 )
 
@@ -75,8 +83,8 @@ class PythonSecurityAnalyzer:
                 return SecurityIssue(
                     rule="subprocess-shell",
                     message=(
-                        "Using subprocess with shell=True can expose "
-                        "the application to command injection."
+                        "Usar subprocess com shell=True pode expor "
+                        "a aplicação a ataques de injeção de comandos."
                     ),
                     line=node.lineno,
                 )
@@ -94,8 +102,8 @@ class PythonSecurityAnalyzer:
             return SecurityIssue(
                 rule="broad-exception",
                 message=(
-                    "Avoid catching Exception directly when a more "
-                    "specific exception can be handled."
+                    "Evite capturar Exception diretamente quando "
+                    "for possível tratar uma exceção mais específica."
                 ),
                 line=node.lineno,
             )
