@@ -55,8 +55,9 @@ class PythonSolidAnalyzer:
                     principle="SRP",
                     rule="too-many-methods",
                     message=(
-                        f"Class '{node.name}' contains more than "
-                        "10 methods and may have too many responsibilities."
+                        f"A classe '{node.name}' possui mais de "
+                        "10 métodos e pode estar acumulando "
+                        "responsabilidades demais."
                     ),
                     line=node.lineno,
                 ),
@@ -70,9 +71,9 @@ class PythonSolidAnalyzer:
                     principle="SRP",
                     rule="large-class",
                     message=(
-                        f"Class '{node.name}' contains more than "
-                        "100 lines and may violate the Single "
-                        "Responsibility Principle."
+                        f"A classe '{node.name}' possui mais de "
+                        "100 linhas e pode violar o Princípio "
+                        "da Responsabilidade Única."
                     ),
                     line=node.lineno,
                 ),
@@ -86,8 +87,9 @@ class PythonSolidAnalyzer:
                     principle="DIP",
                     rule="too-many-direct-dependencies",
                     message=(
-                        f"Class '{node.name}' creates several concrete "
-                        "dependencies directly."
+                        f"A classe '{node.name}' cria várias "
+                        "dependências concretas diretamente, o que "
+                        "pode aumentar o acoplamento."
                     ),
                     line=node.lineno,
                 ),

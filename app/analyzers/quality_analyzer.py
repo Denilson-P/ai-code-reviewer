@@ -57,8 +57,8 @@ class PythonQualityAnalyzer:
                     QualityIssue(
                         rule="missing-typing",
                         message=(
-                            f"Function '{node.name}' has missing "
-                            "type annotations."
+                            f"A função '{node.name}' possui "
+                            "anotações de tipo ausentes."
                         ),
                         line=node.lineno,
                     ),
@@ -69,8 +69,8 @@ class PythonQualityAnalyzer:
                     QualityIssue(
                         rule="too-many-arguments",
                         message=(
-                            f"Function '{node.name}' has more than "
-                            "five parameters."
+                            f"A função '{node.name}' possui mais "
+                            "de cinco parâmetros."
                         ),
                         line=node.lineno,
                     ),
@@ -83,8 +83,9 @@ class PythonQualityAnalyzer:
                     QualityIssue(
                         rule="long-function",
                         message=(
-                            f"Function '{node.name}' contains more "
-                            "than 30 lines."
+                            f"A função '{node.name}' possui mais "
+                            "de 30 linhas e pode estar acumulando "
+                            "responsabilidades demais."
                         ),
                         line=node.lineno,
                     ),
@@ -110,8 +111,8 @@ class PythonQualityAnalyzer:
                     QualityIssue(
                         rule="short-variable-name",
                         message=(
-                            f"Variable '{node.id}' has a very short "
-                            "and potentially unclear name."
+                            f"A variável '{node.id}' possui um nome "
+                            "muito curto e potencialmente pouco claro."
                         ),
                         line=getattr(node, "lineno", None),
                     ),
@@ -135,7 +136,9 @@ class PythonQualityAnalyzer:
                 issues.append(
                     QualityIssue(
                         rule="todo-comment",
-                        message="TODO comment found in the code.",
+                        message=(
+                            "Comentário TODO encontrado no código."
+                        ),
                         line=line_number,
                     ),
                 )
@@ -144,7 +147,9 @@ class PythonQualityAnalyzer:
                 issues.append(
                     QualityIssue(
                         rule="fixme-comment",
-                        message="FIXME comment found in the code.",
+                        message=(
+                            "Comentário FIXME encontrado no código."
+                        ),
                         line=line_number,
                     ),
                 )

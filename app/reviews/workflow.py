@@ -1,8 +1,11 @@
+from app.ai.context import StaticReviewContext
+from app.ai.prompt_builder import AIReviewPromptBuilder
+from app.ai.protocols import AIReviewProvider
 from app.analyzers.complexity_analyzer import PythonComplexityAnalyzer
-from app.analyzers.security_analyzer import PythonSecurityAnalyzer
-from app.analyzers.syntax_analyzer import PythonSyntaxAnalyzer
 from app.analyzers.quality_analyzer import PythonQualityAnalyzer
-from app.analyzers.solid_analyzer import SolidAnalysis
+from app.analyzers.security_analyzer import PythonSecurityAnalyzer
+from app.analyzers.solid_analyzer import PythonSolidAnalyzer
+from app.analyzers.syntax_analyzer import PythonSyntaxAnalyzer
 from app.reviews.scoring import ReviewScoring
 from app.routes.reviews.dto import (
     CodeReviewResponseDTO,
@@ -23,8 +26,10 @@ class ReviewCodeWorkflow:
         complexity_analyzer: PythonComplexityAnalyzer,
         security_analyzer: PythonSecurityAnalyzer,
         quality_analyzer: PythonQualityAnalyzer,
-        solid_analyzer: SolidAnalysis,
+        solid_analyzer: PythonSolidAnalyzer,
         scoring: ReviewScoring,
+        prompt_builder: AIReviewPromptBuilder,
+        ai_review_provider: AIReviewProvider,
     ) -> None:
         self._syntax_analyzer = syntax_analyzer
         self._complexity_analyzer = complexity_analyzer
@@ -32,6 +37,8 @@ class ReviewCodeWorkflow:
         self._quality_analyzer = quality_analyzer
         self._solid_analyzer = solid_analyzer
         self._scoring = scoring
+        self._prompt_builder = prompt_builder
+        self._ai_review_provider = ai_review_provider
 
     async def execute(
         self,
@@ -61,8 +68,46 @@ class ReviewCodeWorkflow:
             solid,
         )
 
+        static_context = StaticReviewContext(
+            quality_score=quality_score,
+            solid_score=solid_score,
+            complexity_score=complexity_score,
+            security_score=security_score,
+            quality_issues=[
+                (
+                    f"{issue.rule} at line {issue.line}: "
+                    f"{issue.message}"
+                )
+                for issue in quality.issues
+            ],
+            solid_issues=[
+                (
+                    f"{issue.principle} - {issue.rule} "
+                    f"at line {issue.line}: "
+                    f"{issue.message}"
+                )
+                for issue in solid.issues
+            ],
+            security_issues=[
+                (
+                    f"{issue.rule} at line {issue.line}: "
+                    f"{issue.message}"
+                )
+                for issue in security.issues
+            ],
+        )
+
+        analysis_context = self._prompt_builder.build(
+            static_context,
+        )
+
+        ai_review = await self._ai_review_provider.generate_review(
+            code=code,
+            analysis_context=analysis_context,
+        )
+
         return CodeReviewResponseDTO(
-            summary="Code review completed successfully.",
+            summary=ai_review.summary,
             quality_score=quality_score,
             solid_score=solid_score,
             complexity_score=complexity_score,
@@ -108,8 +153,5 @@ class ReviewCodeWorkflow:
                     for issue in solid.issues
                 ],
             ),
-            suggestions=[
-                "Add static typing.",
-                "Use more descriptive variable names.",
-            ],
+            suggestions=ai_review.suggestions,
         )
