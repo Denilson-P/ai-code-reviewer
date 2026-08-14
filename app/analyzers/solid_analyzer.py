@@ -73,14 +73,14 @@ class PythonSolidAnalyzer:
     ) -> list[SolidIssue]:
         issues: list[SolidIssue] = []
 
-        if len(methods) > 10:
+        if len(methods) >7:
             issues.append(
                 SolidIssue(
                     principle="SRP",
                     rule="too-many-methods",
                     message=(
                         f"A classe '{node.name}' possui mais de "
-                        "10 métodos e pode estar acumulando "
+                        "7 métodos e pode estar acumulando "
                         "responsabilidades demais."
                     ),
                     line=node.lineno,
@@ -89,14 +89,14 @@ class PythonSolidAnalyzer:
 
         class_length = self._get_class_length(node)
 
-        if class_length > 150:
+        if class_length > 100:
             issues.append(
                 SolidIssue(
                     principle="SRP",
                     rule="large-class",
                     message=(
                         f"A classe '{node.name}' possui mais de "
-                        "150 linhas e pode estar concentrando "
+                        "100 linhas e pode estar concentrando "
                         "responsabilidades demais."
                     ),
                     line=node.lineno,
@@ -109,7 +109,7 @@ class PythonSolidAnalyzer:
             if not method.name.startswith("_")
         ]
 
-        if len(public_methods) > 7:
+        if len(public_methods) > 5:
             issues.append(
                 SolidIssue(
                     principle="SRP",
@@ -165,16 +165,16 @@ class PythonSolidAnalyzer:
             )
         )
 
-        if concrete_dependencies > 2:
+        if concrete_dependencies >= 1:
             issues.append(
                 SolidIssue(
                     principle="DIP",
-                    rule="concrete-dependencies-in-constructor",
+                    rule="concrete-dependency-in-constructor",
                     message=(
-                        f"A classe '{node.name}' instancia várias "
-                        "dependências concretas dentro do construtor, "
-                        "o que pode aumentar o acoplamento e dificultar "
-                        "testes."
+                        f"A classe '{node.name}' instancia dependências "
+                        "concretas diretamente no construtor. Considere "
+                        "receber essas dependências externamente por "
+                        "injeção de dependência."
                     ),
                     line=node.lineno,
                 ),

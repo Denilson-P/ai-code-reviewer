@@ -82,7 +82,7 @@ class ReviewScoring:
             "large-class": 10,
             "too-many-public-methods": 15,
             "literal-driven-branching": 15,
-            "concrete-dependencies-in-constructor": 20,
+            "concrete-dependency-in-constructor": 20,
         }
 
         for issue in analysis.issues:
