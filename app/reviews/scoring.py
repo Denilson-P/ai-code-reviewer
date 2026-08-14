@@ -72,19 +72,23 @@ class ReviewScoring:
         return max(score, 0)
 
     def calculate_solid_score(
-    self,
+        self,
         analysis: SolidAnalysis,
     ) -> int:
         score = 100
 
+        penalties = {
+            "too-many-methods": 10,
+            "large-class": 10,
+            "too-many-public-methods": 15,
+            "literal-driven-branching": 15,
+            "concrete-dependencies-in-constructor": 20,
+        }
+
         for issue in analysis.issues:
-            if issue.rule == "too-many-methods":
-                score -= 15
-
-            elif issue.rule == "large-class":
-                score -= 20
-
-            elif issue.rule == "too-many-direct-dependencies":
-                score -= 20
+            score -= penalties.get(
+                issue.rule,
+                0,
+            )
 
         return max(score, 0)
